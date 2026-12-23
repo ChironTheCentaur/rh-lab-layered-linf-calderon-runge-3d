@@ -319,7 +319,17 @@ private lemma layeredCond_eq_ext (n : ℕ) (a ℓ : ℕ → ℝ) (core : R3 → 
   | zero => rfl
   | succ n ih =>
     funext x
-    simp only [layeredCond, MathlibExt.Analysis.Scattering.LInfLayeredCalderonAndRunge3D.layeredCond, ih]
+    change (if x ∈ boxSetND b3 (ℓ 1) then
+        layeredCond n (fun k => a (k + 1)) (fun k => ℓ (k + 1)) core x
+      else a 0) =
+      (if x ∈ MathlibExt.Analysis.Scattering.FaddeevCGOInversionND.boxSetND
+          MathlibExt.Analysis.Scattering.RealAnalyticAnisotropicCalderon3D.b3 (ℓ 1) then
+        MathlibExt.Analysis.Scattering.LInfLayeredCalderonAndRunge3D.layeredCond n
+          (fun k => a (k + 1)) (fun k => ℓ (k + 1)) core x
+      else a 0)
+    by_cases hx : x ∈ boxSetND b3 (ℓ 1)
+    · rw [if_pos hx, if_pos hx, ih]
+    · rw [if_neg hx, if_neg hx]
 
 private lemma nestedCubeCond_eq_ext (n : ℕ) (a ℓ : ℕ → ℝ) :
     nestedCubeCond n a ℓ =
@@ -388,9 +398,8 @@ theorem runge_density_harm_inner_cube_3D_H1 {L₁ L₂ c c_min C_max : ℝ} (hL�
       MathlibExt.Analysis.Scattering.BoxSobolevH1DtNMeasurable3D.weakAnisoDirichletLiftMeas_sub_mem hL₁ hc_min hE G_out⟩,
     MathlibExt.Analysis.Scattering.LInfLayeredCalderonAndRunge3D.restrH1_coeFn hL₂ h.le U_out, ?_⟩
   rw [dist_eq_norm] at hdist
-  have hnorm_eq : ‖U_restr.1 - U_in‖ = ‖(⟨U_in, hU_mem⟩ : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L₂) - U_restr‖ := by
-    rw [norm_sub_rev]; rfl
-  rwa [hnorm_eq]
+  rw [norm_sub_rev]
+  exact hdist
 
 theorem layer_peeling_dtn_reduction_3D_H1 {L₁ L₂ c c_min C_max : ℝ} (hL₁ : 0 < L₁)
     (hL₂ : 0 < L₂) (h : L₂ < L₁) (hc_min : 0 < c_min) (hc : c ≠ 0) {A₁ A₂ : AnisoMatR 3}
