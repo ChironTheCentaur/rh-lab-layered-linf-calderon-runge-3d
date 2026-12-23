@@ -1,0 +1,23 @@
+{
+  "title": "Layered Discontinuous L^infty 3D Calderon Uniqueness, Boundary Determination, and H^1 Runge Density (Lean 4)",
+  "upload_type": "software",
+  "description": "Standalone Lean 4 (v4.36.0) + Mathlib formalization of layered discontinuous L^infty 3D Calderon uniqueness, local L^infty essential-limit boundary determination, and full H^1(Q_L) Runge approximation density and layer peeling: proves non-monotone global uniqueness for arbitrary finite nested-cube layers, discontinuous shells surrounding an unknown C^1 core (with unknown unnormalized boundary constants via Haberman-Tataru), smooth DtN approximation, and an explicit non-monotone three-layer witness (1, 3, 1/2).",
+  "creators": [
+    {
+      "name": "Niedzielski, Skyler"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "Lean 4",
+    "Mathlib",
+    "Calderon problem",
+    "Runge approximation",
+    "layer stripping",
+    "discontinuous conductivity",
+    "Kohn-Vogelius",
+    "Haberman-Tataru",
+    "Sobolev space",
+    "formal verification"
+  ]
+}

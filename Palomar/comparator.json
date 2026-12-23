@@ -1,0 +1,44 @@
+{
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
+  "theorem_names": [
+    "LayeredLInfCalderonRunge3DChallenge.linf_local_bdry_matrix_determination_3D_H1",
+    "LayeredLInfCalderonRunge3DChallenge.runge_density_harm_inner_cube_3D_H1",
+    "LayeredLInfCalderonRunge3DChallenge.layer_peeling_dtn_reduction_3D_H1",
+    "LayeredLInfCalderonRunge3DChallenge.nonmonotone_nested_cube_layered_calderon_3D_H1",
+    "LayeredLInfCalderonRunge3DChallenge.discontinuous_shells_plus_c1_core_calderon_3D_H1",
+    "LayeredLInfCalderonRunge3DChallenge.threeLayerCond_witness"
+  ],
+  "definition_names": [
+    "LayeredLInfCalderonRunge3DChallenge.pt3",
+    "LayeredLInfCalderonRunge3DChallenge.isoMat3",
+    "LayeredLInfCalderonRunge3DChallenge.IsAnisoElliptic",
+    "LayeredLInfCalderonRunge3DChallenge.boxCoordEquiv",
+    "LayeredLInfCalderonRunge3DChallenge.boxCube",
+    "LayeredLInfCalderonRunge3DChallenge.boxPoint",
+    "LayeredLInfCalderonRunge3DChallenge.boxSetND",
+    "LayeredLInfCalderonRunge3DChallenge.gradVec",
+    "LayeredLInfCalderonRunge3DChallenge.VanishesBoxBdryR",
+    "LayeredLInfCalderonRunge3DChallenge.jet4",
+    "LayeredLInfCalderonRunge3DChallenge.IsH1Jet",
+    "LayeredLInfCalderonRunge3DChallenge.H1Box3",
+    "LayeredLInfCalderonRunge3DChallenge.H10Box3",
+    "LayeredLInfCalderonRunge3DChallenge.h1AnisoBilin",
+    "LayeredLInfCalderonRunge3DChallenge.IsMeasurableAnisoElliptic",
+    "LayeredLInfCalderonRunge3DChallenge.IsWeakH1AnisoHarmonic",
+    "LayeredLInfCalderonRunge3DChallenge.HasEqualWeakH1AnisoDtN",
+    "LayeredLInfCalderonRunge3DChallenge.HasEssBdryLimit",
+    "LayeredLInfCalderonRunge3DChallenge.layeredCond",
+    "LayeredLInfCalderonRunge3DChallenge.nestedCubeCond",
+    "LayeredLInfCalderonRunge3DChallenge.witnessVal",
+    "LayeredLInfCalderonRunge3DChallenge.dyadicSide",
+    "LayeredLInfCalderonRunge3DChallenge.threeLayerCond",
+    "LayeredLInfCalderonRunge3DChallenge.cornerSqTrace"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
