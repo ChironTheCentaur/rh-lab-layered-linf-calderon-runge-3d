@@ -1,7 +1,7 @@
 {
-  "title": "Layered Discontinuous L^infty 3D Calderon Uniqueness, Boundary Determination, and H^1 Runge Density (Lean 4)",
+  "title": "Measurable L\u221e Weak H\u00b9(Q_L) 3D Calder\u00f3n Uniqueness, H\u00b9 Runge Layer-Peeling, and Arbitrarily Small-Patch Local-Data Recovery (Lean 4)",
   "upload_type": "software",
-  "description": "Standalone Lean 4 (v4.36.0) + Mathlib formalization of layered discontinuous L^infty 3D Calderon uniqueness, local L^infty essential-limit boundary determination, and full H^1(Q_L) Runge approximation density and layer peeling: proves non-monotone global uniqueness for arbitrary finite nested-cube layers, discontinuous shells surrounding an unknown C^1 core (with unknown unnormalized boundary constants via Haberman-Tataru), smooth DtN approximation, and an explicit non-monotone three-layer witness (1, 3, 1/2).",
+  "description": "Consolidated Lean 4.36.0 formalization of measurable L\u221e weak H\u00b9(Q_L) Dirichlet solvability, local L\u221e boundary determination, full H\u00b9 Runge density and layer-peeling uniqueness for non-monotone nested-cube layers and discontinuous shells surrounding unknown C\u00b9 cores, and arbitrarily small single-face open-patch partial-data uniqueness with a known Euclidean collar for C\u00b9 and monotone measurable L\u221e anisotropic tensors.",
   "creators": [
     {
       "name": "Niedzielski, Skyler"
@@ -10,13 +10,11 @@
   "license": "Apache-2.0",
   "keywords": [
     "Lean 4",
-    "Mathlib",
     "Calderon problem",
+    "L-infinity conductivity",
     "Runge approximation",
-    "layer stripping",
-    "discontinuous conductivity",
-    "Kohn-Vogelius",
-    "Haberman-Tataru",
+    "layer peeling",
+    "partial data",
     "Sobolev space",
     "formal verification"
   ]

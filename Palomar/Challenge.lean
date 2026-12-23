@@ -140,6 +140,23 @@ noncomputable def threeLayerCond (L : ℝ) : R3 → ℝ := nestedCubeCond 2 witn
 noncomputable def cornerSqTrace (L : ℝ) (x : R3) : ℝ :=
   ‖x - WithLp.toLp 2 ![L / 2, L / 2, L / 2]‖ ^ 2
 
+/-- Pure boundary support predicate on `∂Q_L`: `φ` vanishes on all five faces other than `{x₀ = L/2}`
+and on `{x₀ = L/2}` outside `(a₁, b₁) × (a₂, b₂)`. -/
+def VanishesOutsidePatch3D (L a₁ b₁ a₂ b₂ : ℝ) (φ : R3 → ℝ) : Prop :=
+  ∀ (i : Fin 3) (y : Fin 2 → ℝ), y ∈ boxCube 2 L →
+    φ (boxPoint b3 i (-L / 2) y) = 0 ∧
+    ((i = 0 → (y 0 ≤ a₁ ∨ b₁ ≤ y 0 ∨ y 1 ≤ a₂ ∨ b₂ ≤ y 1)) →
+      φ (boxPoint b3 i (L / 2) y) = 0)
+
+/-- Double-local single-face open-patch weak `H¹(Q_L)` DtN equality on `{L/2} × (a₁, b₁) × (a₂, b₂)`. -/
+def HasEqualWeakH1LocalPatchDtN (L a₁ b₁ a₂ b₂ : ℝ) (A₁ A₂ : AnisoMatR 3) : Prop :=
+  ∀ (g h : R3 → ℝ), ContDiff ℝ 2 g → ContDiff ℝ 2 h →
+    VanishesOutsidePatch3D L a₁ b₁ a₂ b₂ g → VanishesOutsidePatch3D L a₁ b₁ a₂ b₂ h →
+    ∀ (G H U₁ U₂ : H1Ambient L), IsH1Jet L g G → IsH1Jet L h H →
+      IsWeakH1AnisoHarmonic L A₁ U₁ → U₁ - G ∈ H10Box3 L →
+      IsWeakH1AnisoHarmonic L A₂ U₂ → U₂ - G ∈ H10Box3 L →
+      h1AnisoBilin L A₁ U₁ H = h1AnisoBilin L A₂ U₂ H
+
 /-- **Local `L∞` Essential-Limit Anisotropic Boundary Matrix Determination:**
 if two bounded measurable uniformly elliptic tensors have equal weak `H¹(Q_L)` DtN forms and
 essential boundary limits `M₁, M₂` at `(x₀, -L/2)` in boundary normal gauge with unit tangential
@@ -232,6 +249,59 @@ theorem threeLayerCond_witness {L : ℝ} (hL : 0 < L) :
       ∃! U : H1Ambient L, IsWeakH1AnisoHarmonic L (isoMat3 (threeLayerCond L)) U ∧
         U - G ∈ H10Box3 L) ∧
     (¬ HasEqualWeakH1AnisoDtN L (isoMat3 (threeLayerCond L)) (isoMat3 fun _ => 1)) := by
+  sorry
+
+
+/-- Unconditional measurable `L∞` weak `H¹(Q_L)` Lax–Milgram Dirichlet solvability. -/
+theorem exists_unique_weakAnisoDirichletLiftMeas {L c_min C_max : ℝ}
+    (hL : 0 < L) (hc_min : 0 < c_min) {A : AnisoMatR 3}
+    (hE : IsMeasurableAnisoElliptic L c_min C_max A) :
+    ∀ G ∈ H1Box3 L, ∃! U : H1Ambient L, IsWeakH1AnisoHarmonic L A U ∧ U - G ∈ H10Box3 L := by
+  sorry
+
+/-- Arbitrarily small single-face open-patch to full-boundary weak `H¹` DtN extension (known collar). -/
+theorem hasEqualWeakH1AnisoDtN_of_local_patch_known_collar
+    {L R c_min C_max a₁ b₁ a₂ b₂ : ℝ} (hL : 0 < L) (hR : 0 ≤ R) (hRL : 2 * R < L)
+    (hc_min : 0 < c_min)
+    (ha₁ : -L / 2 ≤ a₁) (h1 : a₁ < b₁) (hb₁ : b₁ ≤ L / 2)
+    (ha₂ : -L / 2 ≤ a₂) (h2 : a₂ < b₂) (hb₂ : b₂ ≤ L / 2)
+    {A₁ A₂ : AnisoMatR 3}
+    (hE₁ : IsMeasurableAnisoElliptic L c_min C_max A₁)
+    (hE₂ : IsMeasurableAnisoElliptic L c_min C_max A₂)
+    (hA₁_collar : ∀ᵐ x ∂(μBox3 L), x ∉ Metric.closedBall (0 : R3) R → A₁ x = 1)
+    (hA₂_collar : ∀ᵐ x ∂(μBox3 L), x ∉ Metric.closedBall (0 : R3) R → A₂ x = 1)
+    (hlocal : HasEqualWeakH1LocalPatchDtN L a₁ b₁ a₂ b₂ A₁ A₂) :
+    HasEqualWeakH1AnisoDtN L A₁ A₂ := by
+  sorry
+
+/-- Arbitrarily small single-face patch 3D `C¹` Calderón uniqueness with known Euclidean collar. -/
+theorem local_patch_c1_calderon_uniqueness_3D_H1
+    {R L c_min C_max a₁ b₁ a₂ b₂ : ℝ} (hL : 0 < L) (hR : 0 ≤ R) (hRL : 2 * R < L)
+    (hc_min : 0 < c_min)
+    (ha₁ : -L / 2 ≤ a₁) (h1 : a₁ < b₁) (hb₁ : b₁ ≤ L / 2)
+    (ha₂ : -L / 2 ≤ a₂) (h2 : a₂ < b₂) (hb₂ : b₂ ≤ L / 2)
+    {γ₁ γ₂ : R3 → ℝ} (hγ₁ : ContDiff ℝ 1 γ₁) (hγ₂ : ContDiff ℝ 1 γ₂)
+    (hsupp₁ : tsupport (fun x => γ₁ x - 1) ⊆ Metric.closedBall (0 : R3) R)
+    (hsupp₂ : tsupport (fun x => γ₂ x - 1) ⊆ Metric.closedBall (0 : R3) R)
+    (hbnd₁ : ∀ x, c_min ≤ γ₁ x ∧ γ₁ x ≤ C_max) (hbnd₂ : ∀ x, c_min ≤ γ₂ x ∧ γ₂ x ≤ C_max)
+    (hlocal : HasEqualWeakH1LocalPatchDtN L a₁ b₁ a₂ b₂ (isoMat3 γ₁) (isoMat3 γ₂)) :
+    γ₁ = γ₂ := by
+  sorry
+
+/-- Arbitrarily small-patch discontinuous measurable `L∞` anisotropic monotone uniqueness (`A₂ ⪰ I₃` or `A₂ ⪯ I₃`). -/
+theorem local_patch_measurable_aniso_monotone_3D_H1
+    {L R c_min C_max a₁ b₁ a₂ b₂ : ℝ} (hL : 0 < L) (hR : 0 ≤ R) (hRL : 2 * R < L)
+    (hc_min : 0 < c_min) (hc_le : c_min ≤ 1) (hC_ge : 1 ≤ C_max)
+    (ha₁ : -L / 2 ≤ a₁) (h1 : a₁ < b₁) (hb₁ : b₁ ≤ L / 2)
+    (ha₂ : -L / 2 ≤ a₂) (h2 : a₂ < b₂) (hb₂ : b₂ ≤ L / 2)
+    {A₂ : AnisoMatR 3} (hE₂ : IsMeasurableAnisoElliptic L c_min C_max A₂)
+    (hA₂_collar : ∀ᵐ x ∂(μBox3 L), x ∉ Metric.closedBall (0 : R3) R → A₂ x = 1)
+    (hmono : (∀ᵐ x ∂(μBox3 L), ∀ v : Fin 3 → ℝ,
+        dotProduct v ((1 : Matrix (Fin 3) (Fin 3) ℝ).mulVec v) ≤ dotProduct v ((A₂ x).mulVec v)) ∨
+      (∀ᵐ x ∂(μBox3 L), ∀ v : Fin 3 → ℝ,
+        dotProduct v ((A₂ x).mulVec v) ≤ dotProduct v ((1 : Matrix (Fin 3) (Fin 3) ℝ).mulVec v)))
+    (hlocal : HasEqualWeakH1LocalPatchDtN L a₁ b₁ a₂ b₂ (fun _ => (1 : Matrix (Fin 3) (Fin 3) ℝ)) A₂) :
+    A₂ =ᵐ[μBox3 L] fun _ => (1 : Matrix (Fin 3) (Fin 3) ℝ) := by
   sorry
 
 end LayeredLInfCalderonRunge3DChallenge

@@ -1,13 +1,8 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: v0.4
 project:
-  name: Layered Discontinuous L^infty 3D Calderon Uniqueness, Boundary Determination, and H^1 Runge Density
-  description: 'Standalone Lean 4 (v4.36.0) + Mathlib formalization of layered discontinuous L^infty 3D
-    Calderon uniqueness, local L^infty essential-limit boundary determination, and full H^1(Q_L) Runge
-    approximation density and layer peeling: proves non-monotone global uniqueness for arbitrary finite
-    nested-cube layers, discontinuous shells surrounding an unknown C^1 core (with unknown unnormalized
-    boundary constants via Haberman-Tataru), smooth DtN approximation, and an explicit non-monotone three-layer
-    witness (1, 3, 1/2).'
+  name: Measurable L^infty Weak H^1(Q_L) 3D Calderon Uniqueness, H^1 Runge Layer-Peeling, and Arbitrarily Small-Patch Local-Data Recovery
+  description: 'Consolidated standalone Lean 4 (v4.36.0) + Mathlib formalization in the non-vacuous Hilbert Sobolev space H^1(Q_L) for bounded measurable (L^infty) discontinuous conductivities: (1) unconditional Lax-Milgram weak H^1(Q_L) Dirichlet solvability for arbitrary AEStronglyMeasurable uniformly elliptic symmetric tensors; (2) local L^infty essential-limit anisotropic boundary determination, full H^1(Q_{L_2}) Runge approximation density, and layer-peeling DtN reduction across known constant shells; (3) global uniqueness for arbitrary finite non-monotone nested-cube discontinuous layers and discontinuous shells surrounding an unknown C^1 core (with unknown unnormalized boundary constants via Haberman-Tataru), plus an explicit non-monotone 3-layer witness (1, 3, 1/2); and (4) arbitrarily small single-face open-patch ((a_1, b_1) x (a_2, b_2) subset {x_0 = L/2}) local-to-global DtN extension with a known Euclidean collar, yielding small-patch 3D C^1 uniqueness and upward/downward discontinuous measurable L^infty anisotropic monotone uniqueness.'
   authors:
   - Skyler Niedzielski
   license: Apache-2.0
@@ -30,9 +25,7 @@ sources:
   location: Communications on Pure and Applied Mathematics 38 (1985), no. 5, 643-667; doi:10.1002/cpa.3160380513
   relationship: formalizes
   author_endorsement: n/a
-  note: Formalizes boundary value determination and layer-stripping interior uniqueness for discontinuous
-    piecewise-constant nested-cube conductivities in 3D weak H^1(Q_L), with zero monotonicity or smallness
-    requirements.
+  note: Formalizes boundary value determination and layer-stripping interior uniqueness for discontinuous piecewise-constant nested-cube conductivities in 3D weak H^1(Q_L), with zero monotonicity or smallness requirements.
 - title: Determining conductivity by boundary measurements
   authors:
   - Robert V. Kohn
@@ -41,8 +34,15 @@ sources:
   location: Communications on Pure and Applied Mathematics 37 (1984), no. 3, 289-298; doi:10.1002/cpa.3160370302
   relationship: formalizes
   author_endorsement: n/a
-  note: Formalizes local boundary value and boundary-normal-gauge matrix determination lifted to bounded
-    measurable L^infty conductivities with essential boundary limits.
+  note: Formalizes local boundary value and boundary-normal-gauge matrix determination lifted to bounded measurable L^infty conductivities with essential boundary limits.
+- title: On uniqueness in the inverse conductivity problem with local data
+  authors:
+  - Victor Isakov
+  type: paper
+  location: Inverse Problems and Imaging 1 (2007), no. 1, 95-105; doi:10.3934/ipi.2007.1.95
+  relationship: adapts
+  author_endorsement: n/a
+  note: Proves local single-face open-patch partial-data extension to full-boundary weak H^1(Q_L) DtN equality with a known Euclidean collar outside closedBall 0 R (2R < L), yielding arbitrarily small-patch uniqueness for C^1 and monotone measurable L^infty tensors.
 - title: Uniqueness in Calderon's problem with Lipschitz conductivities
   authors:
   - Boaz Haberman
@@ -51,14 +51,10 @@ sources:
   location: Duke Mathematical Journal 162 (2013), no. 3, 496-516; doi:10.1215/00127094-2019591
   relationship: extends
   author_endorsement: n/a
-  note: Combines layer peeling of n arbitrary discontinuous shells with Haberman-Tataru C^1 uniqueness
-    to recover both all shell constants and an unknown C^1 core with unknown unnormalized boundary constants.
+  note: Combines layer peeling of n arbitrary discontinuous shells and small-patch known-collar DtN extension with Haberman-Tataru C^1 uniqueness.
 completeness:
   scope: complete
-  note: All six compared theorem proofs in Palomar/Solution.lean and all supporting theorems in LInfLayeredCalderonAndRunge3D.lean
-    compile with zero sorry, zero native_decide, and strictly standard Lean axioms (propext, Classical.choice,
-    Quot.sound). Both conductivities share the same known concentric cube interfaces; recovery of unknown
-    interfaces and general 3D L^infty uniqueness remain open and are not claimed.
+  note: All ten compared theorem proofs in Palomar/Solution.lean and all supporting theorems across BoxSobolevH1DtNMeasurable3D.lean, SmallPatchCalderonKnownCollar3D.lean, and LInfLayeredCalderonAndRunge3D.lean compile with zero sorry, zero native_decide, and strictly standard Lean axioms (propext, Classical.choice, Quot.sound). Layered theorems assume shared known concentric cube interfaces, and small-patch theorems assume a known Euclidean collar outside closedBall 0 R (2R < L); general unstructured 3D L^infty uniqueness and collar-free non-flat small-patch uniqueness remain open and are not claimed.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -74,35 +70,30 @@ automation:
       wall_time: not tracked
       spend_usd: subscription-based
       hardware: cloud Linux VM
-    prompting_notes: Proved free-IBP characterization of H^1_0(Q_L), zero-extension and restriction between
-      concentric cubes, unique continuation on constant shells, H^1 Runge density, local L^infty WKB boundary
-      determination, inductive shell peeling for arbitrary non-monotone nested-cube conductivities and
-      unknown C^1 cores, smooth forward-map DtN approximation, and the non-monotone 3-layer witness.
+    prompting_notes: Consolidated measurable L^infty weak H^1(Q_L) Lax-Milgram solvability, 1D/2D sine-series unique continuation on harmonic boundary slabs for arbitrarily small-patch known-collar DtN extension, H^1 Runge approximation density, local L^infty WKB boundary determination, inductive non-monotone nested-cube layer peeling, discontinuous shells plus unknown C^1 core uniqueness, and the non-monotone 3-layer witness.
   spend_usd: subscription-based
-  notes: Directed and maintained by Skyler Niedzielski using AI coding agents. Supporting files under
-    MathlibExt/ include 13 verbatim Apache-2.0 modules from facebookresearch/atlas-lean (see NOTICE and
-    LICENSE.atlas).
+  notes: Directed and maintained by Skyler Niedzielski using AI coding agents. Supporting files under MathlibExt/ include 13 verbatim Apache-2.0 modules from facebookresearch/atlas-lean (see NOTICE and LICENSE.atlas).
 fidelity:
-  divergences: None between Palomar.Challenge and Palomar.Solution. Concentric cube interfaces Q_{l_k}
-    are known and shared between the two conductivities; unknown interface recovery and general 3D L^infty
-    uniqueness are outside scope and not claimed.
+  divergences: None between Palomar.Challenge and Palomar.Solution. Concentric cube interfaces Q_{l_k} are known and shared between the two conductivities, and small-patch results assume a known Euclidean collar A_i = I_3 outside closedBall 0 R (2R < L); unknown interface recovery, general 3D L^infty uniqueness, and collar-free small-patch uniqueness on general curved boundaries are outside scope and not claimed.
 review:
   status: self-assessed
   reviewers:
   - Skyler Niedzielski
-  notes: Verified from scratch under Lean 4.36.0 / Mathlib v4.36.0 with zero sorry and strictly standard
-    axioms.
+  notes: Verified from scratch under Lean 4.36.0 / Mathlib v4.36.0 with zero sorry and strictly standard axioms.
 alignment:
   namespace: LayeredLInfCalderonRunge3DChallenge
   statements:
-  - source: Local L^infty essential-limit anisotropic boundary matrix determination in boundary normal
-      gauge
+  - source: Unconditional measurable L^infty weak H^1(Q_L) Lax-Milgram Dirichlet solvability
+    lean: LayeredLInfCalderonRunge3DChallenge.exists_unique_weakAnisoDirichletLiftMeas
+    module: Palomar.Solution
+    status: proved
+    note: Delegates to BoxSobolevH1DtNMeasurable3D.weakAnisoDirichletLiftMeas.
+  - source: Local L^infty essential-limit anisotropic boundary matrix determination in boundary normal gauge
     lean: LayeredLInfCalderonRunge3DChallenge.linf_local_bdry_matrix_determination_3D_H1
     module: Palomar.Solution
     status: proved
     note: Delegates to LInfLayeredCalderonAndRunge3D.linf_local_bdry_matrix_determination_3D_H1.
-  - source: Full H^1(Q_{L_2}) Runge approximation density for measurable elliptic operators with constant
-      outer shell
+  - source: Full H^1(Q_{L_2}) Runge approximation density for measurable elliptic operators with constant outer shell
     lean: LayeredLInfCalderonRunge3DChallenge.runge_density_harm_inner_cube_3D_H1
     module: Palomar.Solution
     status: proved
@@ -122,12 +113,25 @@ alignment:
     module: Palomar.Solution
     status: proved
     note: Delegates to LInfLayeredCalderonAndRunge3D.discontinuous_shells_plus_c1_core_calderon_3D_H1.
-  - source: Non-monotone discontinuous three-layer witness (1, 3, 1/2) with DtN separation and corner-trace
-      solvability
+  - source: Arbitrarily small single-face open-patch to full-boundary weak H^1 DtN extension with known Euclidean collar
+    lean: LayeredLInfCalderonRunge3DChallenge.hasEqualWeakH1AnisoDtN_of_local_patch_known_collar
+    module: Palomar.Solution
+    status: proved
+    note: Delegates to SmallPatchCalderonKnownCollar3D.hasEqualWeakH1MeasurableAnisoDtN_of_local_patch_known_collar.
+  - source: Arbitrarily small-patch 3D C^1 Calderon uniqueness with known Euclidean collar
+    lean: LayeredLInfCalderonRunge3DChallenge.local_patch_c1_calderon_uniqueness_3D_H1
+    module: Palomar.Solution
+    status: proved
+    note: Delegates to SmallPatchCalderonKnownCollar3D.local_patch_c1_calderon_uniqueness_3D_H1.
+  - source: Arbitrarily small-patch discontinuous measurable L^infty anisotropic monotone uniqueness (A_2 >= I_3 or A_2 <= I_3)
+    lean: LayeredLInfCalderonRunge3DChallenge.local_patch_measurable_aniso_monotone_3D_H1
+    module: Palomar.Solution
+    status: proved
+    note: Delegates to SmallPatchCalderonKnownCollar3D.local_patch_measurable_aniso_monotone_ge_3D_H1 and _le_3D_H1.
+  - source: Non-monotone discontinuous three-layer witness (1, 3, 1/2) with DtN separation and corner-trace solvability
     lean: LayeredLInfCalderonRunge3DChallenge.threeLayerCond_witness
     module: Palomar.Solution
     status: proved
     note: Delegates to LInfLayeredCalderonAndRunge3D.threeLayerCond_witness.
-acknowledgements: Built on Lean 4 (v4.36.0) and Mathlib (v4.36.0); includes 13 verbatim upstream Apache-2.0
-  helper modules from facebookresearch/atlas-lean (see NOTICE and LICENSE.atlas).
+acknowledgements: Built on Lean 4 (v4.36.0) and Mathlib (v4.36.0); includes 13 verbatim upstream Apache-2.0 helper modules from facebookresearch/atlas-lean (see NOTICE and LICENSE.atlas).
 related_formalizations: []

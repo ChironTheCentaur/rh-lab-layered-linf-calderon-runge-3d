@@ -119,6 +119,23 @@ noncomputable def threeLayerCond (L : ℝ) : R3 → ℝ := nestedCubeCond 2 witn
 noncomputable def cornerSqTrace (L : ℝ) (x : R3) : ℝ :=
   ‖x - WithLp.toLp 2 ![L / 2, L / 2, L / 2]‖ ^ 2
 
+/-- Pure boundary support predicate on `∂Q_L`: `φ` vanishes on all five faces other than `{x₀ = L/2}`
+and on `{x₀ = L/2}` outside `(a₁, b₁) × (a₂, b₂)`. -/
+def VanishesOutsidePatch3D (L a₁ b₁ a₂ b₂ : ℝ) (φ : R3 → ℝ) : Prop :=
+  ∀ (i : Fin 3) (y : Fin 2 → ℝ), y ∈ boxCube 2 L →
+    φ (boxPoint b3 i (-L / 2) y) = 0 ∧
+    ((i = 0 → (y 0 ≤ a₁ ∨ b₁ ≤ y 0 ∨ y 1 ≤ a₂ ∨ b₂ ≤ y 1)) →
+      φ (boxPoint b3 i (L / 2) y) = 0)
+
+/-- Double-local single-face open-patch weak `H¹(Q_L)` DtN equality on `{L/2} × (a₁, b₁) × (a₂, b₂)`. -/
+def HasEqualWeakH1LocalPatchDtN (L a₁ b₁ a₂ b₂ : ℝ) (A₁ A₂ : AnisoMatR 3) : Prop :=
+  ∀ (g h : R3 → ℝ), ContDiff ℝ 2 g → ContDiff ℝ 2 h →
+    VanishesOutsidePatch3D L a₁ b₁ a₂ b₂ g → VanishesOutsidePatch3D L a₁ b₁ a₂ b₂ h →
+    ∀ (G H U₁ U₂ : H1Ambient L), IsH1Jet L g G → IsH1Jet L h H →
+      IsWeakH1AnisoHarmonic L A₁ U₁ → U₁ - G ∈ H10Box3 L →
+      IsWeakH1AnisoHarmonic L A₂ U₂ → U₂ - G ∈ H10Box3 L →
+      h1AnisoBilin L A₁ U₁ H = h1AnisoBilin L A₂ U₂ H
+
 section Bridge
 
 private lemma inner_vec_ibpTestVec (v : EuclideanSpace ℝ (Fin 4))
@@ -339,6 +356,73 @@ private lemma threeLayerCond_eq_ext (L : ℝ) :
       MathlibExt.Analysis.Scattering.LInfLayeredCalderonAndRunge3D.threeLayerCond L :=
   nestedCubeCond_eq_ext 2 witnessVal (dyadicSide L)
 
+
+private lemma hasEqualWeakH1LocalPatchMeasurableDtN_toExt {L c_min C_max a₁ b₁ a₂ b₂ : ℝ}
+    (hL : 0 < L) (hc_min : 0 < c_min) {A₁ A₂ : AnisoMatR 3}
+    (hE₁ : IsMeasurableAnisoElliptic L c_min C_max A₁)
+    (hE₂ : IsMeasurableAnisoElliptic L c_min C_max A₂)
+    (hlocal : HasEqualWeakH1LocalPatchDtN L a₁ b₁ a₂ b₂ A₁ A₂) :
+    MathlibExt.Analysis.Scattering.SmallPatchCalderonKnownCollar3D.HasEqualWeakH1LocalPatchMeasurableDtN
+      hL hc_min a₁ b₁ a₂ b₂ hE₁ hE₂ := by
+  intro g h hg hh hgp hhp
+  let G := MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1 L hL g (hg.of_le (by norm_num))
+  let H := MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1 L hL h (hh.of_le (by norm_num))
+  let U₁ := MathlibExt.Analysis.Scattering.BoxSobolevH1DtNMeasurable3D.weakAnisoDirichletLiftMeas hL hc_min hE₁ G
+  let U₂ := MathlibExt.Analysis.Scattering.BoxSobolevH1DtNMeasurable3D.weakAnisoDirichletLiftMeas hL hc_min hE₂ G
+  have hU₁ : IsWeakH1AnisoHarmonic L A₁ U₁.1 :=
+    (isWeakAnisoHarmonic_iff hL A₁ U₁.1).mpr ⟨U₁.2,
+      MathlibExt.Analysis.Scattering.BoxSobolevH1DtNMeasurable3D.weakAnisoDirichletLiftMeas_harmonic hL hc_min hE₁ G⟩
+  have hU₂ : IsWeakH1AnisoHarmonic L A₂ U₂.1 :=
+    (isWeakAnisoHarmonic_iff hL A₂ U₂.1).mpr ⟨U₂.2,
+      MathlibExt.Analysis.Scattering.BoxSobolevH1DtNMeasurable3D.weakAnisoDirichletLiftMeas_harmonic hL hc_min hE₂ G⟩
+  have hsub₁ : U₁.1 - G.1 ∈ H10Box3 L :=
+    (mem_H10Box3_iff hL _).mpr ⟨(U₁ - G).2,
+      MathlibExt.Analysis.Scattering.BoxSobolevH1DtNMeasurable3D.weakAnisoDirichletLiftMeas_sub_mem hL hc_min hE₁ G⟩
+  have hsub₂ : U₂.1 - G.1 ∈ H10Box3 L :=
+    (mem_H10Box3_iff hL _).mpr ⟨(U₂ - G).2,
+      MathlibExt.Analysis.Scattering.BoxSobolevH1DtNMeasurable3D.weakAnisoDirichletLiftMeas_sub_mem hL hc_min hE₂ G⟩
+  exact hlocal g h hg hh hgp hhp G.1 H.1 U₁.1 U₂.1
+    (isH1Jet_embH1 hL (hg.of_le (by norm_num)))
+    (isH1Jet_embH1 hL (hh.of_le (by norm_num)))
+    hU₁ hsub₁ hU₂ hsub₂
+
+private lemma hasEqualWeakH1LocalPatchDtN_toExt {L c_min C_max a₁ b₁ a₂ b₂ : ℝ}
+    (hL : 0 < L) (hc_min : 0 < c_min) {γ₁ γ₂ : R3 → ℝ}
+    (hγ₁_cont : Continuous γ₁) (hγ₂_cont : Continuous γ₂)
+    (hbnd₁ : ∀ x, c_min ≤ γ₁ x ∧ γ₁ x ≤ C_max) (hbnd₂ : ∀ x, c_min ≤ γ₂ x ∧ γ₂ x ≤ C_max)
+    (hlocal : HasEqualWeakH1LocalPatchDtN L a₁ b₁ a₂ b₂ (isoMat3 γ₁) (isoMat3 γ₂)) :
+    MathlibExt.Analysis.Scattering.SmallPatchCalderonKnownCollar3D.HasEqualWeakH1LocalPatchDtN
+      hL hc_min a₁ b₁ a₂ b₂
+      (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.continuous_isoMat3 hγ₁_cont)
+      (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.continuous_isoMat3 hγ₂_cont)
+      (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.isAnisoElliptic_isoMat3 hbnd₁)
+      (MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.isAnisoElliptic_isoMat3 hbnd₂) := by
+  intro g h hg hh hgp hhp
+  let hA₁ := MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.continuous_isoMat3 hγ₁_cont
+  let hA₂ := MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.continuous_isoMat3 hγ₂_cont
+  let hE₁ := MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.isAnisoElliptic_isoMat3 hbnd₁
+  let hE₂ := MathlibExt.Analysis.Scattering.CalderonEndToEndDtN3D.isAnisoElliptic_isoMat3 hbnd₂
+  let G := MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1 L hL g (hg.of_le (by norm_num))
+  let H := MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.embH1 L hL h (hh.of_le (by norm_num))
+  let U₁ := MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.weakAnisoDirichletLift hL hc_min hA₁ hE₁ G
+  let U₂ := MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.weakAnisoDirichletLift hL hc_min hA₂ hE₂ G
+  have hU₁ : IsWeakH1AnisoHarmonic L (isoMat3 γ₁) U₁.1 :=
+    (isWeakAnisoHarmonic_iff hL (isoMat3 γ₁) U₁.1).mpr ⟨U₁.2,
+      MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.weakAnisoDirichletLift_harmonic hL hc_min hA₁ hE₁ G⟩
+  have hU₂ : IsWeakH1AnisoHarmonic L (isoMat3 γ₂) U₂.1 :=
+    (isWeakAnisoHarmonic_iff hL (isoMat3 γ₂) U₂.1).mpr ⟨U₂.2,
+      MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.weakAnisoDirichletLift_harmonic hL hc_min hA₂ hE₂ G⟩
+  have hsub₁ : U₁.1 - G.1 ∈ H10Box3 L :=
+    (mem_H10Box3_iff hL _).mpr ⟨(U₁ - G).2,
+      MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.weakAnisoDirichletLift_sub_mem hL hc_min hA₁ hE₁ G⟩
+  have hsub₂ : U₂.1 - G.1 ∈ H10Box3 L :=
+    (mem_H10Box3_iff hL _).mpr ⟨(U₂ - G).2,
+      MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.weakAnisoDirichletLift_sub_mem hL hc_min hA₂ hE₂ G⟩
+  exact hlocal g h hg hh hgp hhp G.1 H.1 U₁.1 U₂.1
+    (isH1Jet_embH1 hL (hg.of_le (by norm_num)))
+    (isH1Jet_embH1 hL (hh.of_le (by norm_num)))
+    hU₁ hsub₁ hU₂ hsub₂
+
 end Bridge
 
 theorem linf_local_bdry_matrix_determination_3D_H1 {L c_min C_max : ℝ} (hL : 0 < L)
@@ -479,6 +563,88 @@ theorem threeLayerCond_witness {L : ℝ} (hL : 0 < L) :
   exact congrArg Subtype.val
     (MathlibExt.Analysis.Scattering.BoxSobolevH1DtNMeasurable3D.weakAnisoDirichletLiftMeas_unique
       hL (by norm_num : (0 : ℝ) < 1 / 2) hE hV_0 hV_h)
+
+
+theorem exists_unique_weakAnisoDirichletLiftMeas {L c_min C_max : ℝ}
+    (hL : 0 < L) (hc_min : 0 < c_min) {A : AnisoMatR 3}
+    (hE : IsMeasurableAnisoElliptic L c_min C_max A) :
+    ∀ G ∈ H1Box3 L, ∃! U : H1Ambient L, IsWeakH1AnisoHarmonic L A U ∧ U - G ∈ H10Box3 L := by
+  intro G hG
+  let g : MathlibExt.Analysis.Scattering.BoxSobolevH1DtN3D.H1Box3 L :=
+    ⟨G, (mem_H1Box3_iff L G).mp hG⟩
+  let u := MathlibExt.Analysis.Scattering.BoxSobolevH1DtNMeasurable3D.weakAnisoDirichletLiftMeas hL hc_min hE g
+  refine ⟨u.1, ⟨(isWeakAnisoHarmonic_iff hL A u.1).mpr ⟨u.2,
+    MathlibExt.Analysis.Scattering.BoxSobolevH1DtNMeasurable3D.weakAnisoDirichletLiftMeas_harmonic hL hc_min hE g⟩,
+    (mem_H10Box3_iff hL _).mpr ⟨(u - g).2,
+      MathlibExt.Analysis.Scattering.BoxSobolevH1DtNMeasurable3D.weakAnisoDirichletLiftMeas_sub_mem hL hc_min hE g⟩⟩, ?_⟩
+  rintro V ⟨hV_harm, hV_sub⟩
+  obtain ⟨hV_mem, hV_h⟩ := (isWeakAnisoHarmonic_iff hL A V).mp hV_harm
+  obtain ⟨_, hV_0⟩ := (mem_H10Box3_iff hL _).mp hV_sub
+  exact congrArg Subtype.val
+    (MathlibExt.Analysis.Scattering.BoxSobolevH1DtNMeasurable3D.weakAnisoDirichletLiftMeas_unique
+      hL hc_min hE hV_0 hV_h)
+
+theorem hasEqualWeakH1AnisoDtN_of_local_patch_known_collar
+    {L R c_min C_max a₁ b₁ a₂ b₂ : ℝ} (hL : 0 < L) (hR : 0 ≤ R) (hRL : 2 * R < L)
+    (hc_min : 0 < c_min)
+    (ha₁ : -L / 2 ≤ a₁) (h1 : a₁ < b₁) (hb₁ : b₁ ≤ L / 2)
+    (ha₂ : -L / 2 ≤ a₂) (h2 : a₂ < b₂) (hb₂ : b₂ ≤ L / 2)
+    {A₁ A₂ : AnisoMatR 3}
+    (hE₁ : IsMeasurableAnisoElliptic L c_min C_max A₁)
+    (hE₂ : IsMeasurableAnisoElliptic L c_min C_max A₂)
+    (hA₁_collar : ∀ᵐ x ∂(μBox3 L), x ∉ Metric.closedBall (0 : R3) R → A₁ x = 1)
+    (hA₂_collar : ∀ᵐ x ∂(μBox3 L), x ∉ Metric.closedBall (0 : R3) R → A₂ x = 1)
+    (hlocal : HasEqualWeakH1LocalPatchDtN L a₁ b₁ a₂ b₂ A₁ A₂) :
+    HasEqualWeakH1AnisoDtN L A₁ A₂ :=
+  hasEqualWeakH1MeasurableAnisoDtN_ofExt hL hc_min hE₁ hE₂
+    (MathlibExt.Analysis.Scattering.SmallPatchCalderonKnownCollar3D.hasEqualWeakH1MeasurableAnisoDtN_of_local_patch_known_collar
+      hL hR hRL hc_min ha₁ h1 hb₁ ha₂ h2 hb₂ hE₁ hE₂ hA₁_collar hA₂_collar
+      (hasEqualWeakH1LocalPatchMeasurableDtN_toExt hL hc_min hE₁ hE₂ hlocal))
+
+theorem local_patch_c1_calderon_uniqueness_3D_H1
+    {R L c_min C_max a₁ b₁ a₂ b₂ : ℝ} (hL : 0 < L) (hR : 0 ≤ R) (hRL : 2 * R < L)
+    (hc_min : 0 < c_min)
+    (ha₁ : -L / 2 ≤ a₁) (h1 : a₁ < b₁) (hb₁ : b₁ ≤ L / 2)
+    (ha₂ : -L / 2 ≤ a₂) (h2 : a₂ < b₂) (hb₂ : b₂ ≤ L / 2)
+    {γ₁ γ₂ : R3 → ℝ} (hγ₁ : ContDiff ℝ 1 γ₁) (hγ₂ : ContDiff ℝ 1 γ₂)
+    (hsupp₁ : tsupport (fun x => γ₁ x - 1) ⊆ Metric.closedBall (0 : R3) R)
+    (hsupp₂ : tsupport (fun x => γ₂ x - 1) ⊆ Metric.closedBall (0 : R3) R)
+    (hbnd₁ : ∀ x, c_min ≤ γ₁ x ∧ γ₁ x ≤ C_max) (hbnd₂ : ∀ x, c_min ≤ γ₂ x ∧ γ₂ x ≤ C_max)
+    (hlocal : HasEqualWeakH1LocalPatchDtN L a₁ b₁ a₂ b₂ (isoMat3 γ₁) (isoMat3 γ₂)) :
+    γ₁ = γ₂ :=
+  MathlibExt.Analysis.Scattering.SmallPatchCalderonKnownCollar3D.local_patch_c1_calderon_uniqueness_3D_H1
+    hL hR hRL hc_min ha₁ h1 hb₁ ha₂ h2 hb₂ hγ₁ hγ₂ hsupp₁ hsupp₂ hbnd₁ hbnd₂
+    (hasEqualWeakH1LocalPatchDtN_toExt hL hc_min hγ₁.continuous hγ₂.continuous hbnd₁ hbnd₂ hlocal)
+
+theorem local_patch_measurable_aniso_monotone_3D_H1
+    {L R c_min C_max a₁ b₁ a₂ b₂ : ℝ} (hL : 0 < L) (hR : 0 ≤ R) (hRL : 2 * R < L)
+    (hc_min : 0 < c_min) (hc_le : c_min ≤ 1) (hC_ge : 1 ≤ C_max)
+    (ha₁ : -L / 2 ≤ a₁) (h1 : a₁ < b₁) (hb₁ : b₁ ≤ L / 2)
+    (ha₂ : -L / 2 ≤ a₂) (h2 : a₂ < b₂) (hb₂ : b₂ ≤ L / 2)
+    {A₂ : AnisoMatR 3} (hE₂ : IsMeasurableAnisoElliptic L c_min C_max A₂)
+    (hA₂_collar : ∀ᵐ x ∂(μBox3 L), x ∉ Metric.closedBall (0 : R3) R → A₂ x = 1)
+    (hmono : (∀ᵐ x ∂(μBox3 L), ∀ v : Fin 3 → ℝ,
+        dotProduct v ((1 : Matrix (Fin 3) (Fin 3) ℝ).mulVec v) ≤ dotProduct v ((A₂ x).mulVec v)) ∨
+      (∀ᵐ x ∂(μBox3 L), ∀ v : Fin 3 → ℝ,
+        dotProduct v ((A₂ x).mulVec v) ≤ dotProduct v ((1 : Matrix (Fin 3) (Fin 3) ℝ).mulVec v)))
+    (hlocal : HasEqualWeakH1LocalPatchDtN L a₁ b₁ a₂ b₂ (fun _ => (1 : Matrix (Fin 3) (Fin 3) ℝ)) A₂) :
+    A₂ =ᵐ[μBox3 L] fun _ => (1 : Matrix (Fin 3) (Fin 3) ℝ) := by
+  have hE₁ : IsMeasurableAnisoElliptic L c_min C_max (fun _ => (1 : Matrix (Fin 3) (Fin 3) ℝ)) :=
+    MathlibExt.Analysis.Scattering.BoxSobolevH1DtNMeasurable3D.isMeasurableAnisoElliptic_const
+      Matrix.isSymm_one (fun v => by
+        rw [Matrix.one_mulVec]
+        have hsq : dotProduct v v = ∑ i : Fin 3, v i ^ 2 := by
+          unfold dotProduct; refine Finset.sum_congr rfl fun i _ => by ring
+        rw [hsq]
+        have hnn : 0 ≤ ∑ i : Fin 3, v i ^ 2 := Finset.sum_nonneg fun _ _ => sq_nonneg _
+        exact ⟨by nlinarith, by nlinarith⟩)
+  rcases hmono with hge | hle
+  · exact MathlibExt.Analysis.Scattering.SmallPatchCalderonKnownCollar3D.local_patch_measurable_aniso_monotone_ge_3D_H1
+      hL hR hRL hc_min hc_le hC_ge ha₁ h1 hb₁ ha₂ h2 hb₂ hE₂ hA₂_collar hge
+      (hasEqualWeakH1LocalPatchMeasurableDtN_toExt hL hc_min hE₁ hE₂ hlocal)
+  · exact MathlibExt.Analysis.Scattering.SmallPatchCalderonKnownCollar3D.local_patch_measurable_aniso_monotone_le_3D_H1
+      hL hR hRL hc_min hc_le hC_ge ha₁ h1 hb₁ ha₂ h2 hb₂ hE₂ hA₂_collar hle
+      (hasEqualWeakH1LocalPatchMeasurableDtN_toExt hL hc_min hE₁ hE₂ hlocal)
 
 end LayeredLInfCalderonRunge3DChallenge
 end

@@ -7,7 +7,11 @@
     "LayeredLInfCalderonRunge3DChallenge.layer_peeling_dtn_reduction_3D_H1",
     "LayeredLInfCalderonRunge3DChallenge.nonmonotone_nested_cube_layered_calderon_3D_H1",
     "LayeredLInfCalderonRunge3DChallenge.discontinuous_shells_plus_c1_core_calderon_3D_H1",
-    "LayeredLInfCalderonRunge3DChallenge.threeLayerCond_witness"
+    "LayeredLInfCalderonRunge3DChallenge.threeLayerCond_witness",
+    "LayeredLInfCalderonRunge3DChallenge.exists_unique_weakAnisoDirichletLiftMeas",
+    "LayeredLInfCalderonRunge3DChallenge.hasEqualWeakH1AnisoDtN_of_local_patch_known_collar",
+    "LayeredLInfCalderonRunge3DChallenge.local_patch_c1_calderon_uniqueness_3D_H1",
+    "LayeredLInfCalderonRunge3DChallenge.local_patch_measurable_aniso_monotone_3D_H1"
   ],
   "definition_names": [
     "LayeredLInfCalderonRunge3DChallenge.pt3",
@@ -33,7 +37,9 @@
     "LayeredLInfCalderonRunge3DChallenge.witnessVal",
     "LayeredLInfCalderonRunge3DChallenge.dyadicSide",
     "LayeredLInfCalderonRunge3DChallenge.threeLayerCond",
-    "LayeredLInfCalderonRunge3DChallenge.cornerSqTrace"
+    "LayeredLInfCalderonRunge3DChallenge.cornerSqTrace",
+    "LayeredLInfCalderonRunge3DChallenge.VanishesOutsidePatch3D",
+    "LayeredLInfCalderonRunge3DChallenge.HasEqualWeakH1LocalPatchDtN"
   ],
   "permitted_axioms": [
     "propext",
