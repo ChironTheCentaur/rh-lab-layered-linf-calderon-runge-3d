@@ -7,29 +7,7 @@ module
 public import Mathlib
 
 /-!
-# Challenge: Layered Discontinuous `L∞` 3D Calderón Uniqueness, Boundary Determination, and `H¹` Runge Density
-
-Six self-contained Mathlib-only theorems formulated strictly in the non-vacuous Hilbert Sobolev
-space `H¹(Q_L)` with weak conormal Dirichlet-to-Neumann (DtN) pairing for bounded measurable (`L∞`)
-conductivities with jump discontinuities:
-
-1. `linf_local_bdry_matrix_determination_3D_H1`: local `L∞` essential-limit anisotropic boundary
-   matrix determination in boundary normal gauge (unit tangential determinant) from equal weak `H¹`
-   DtN forms.
-2. `runge_density_harm_inner_cube_3D_H1`: full `H¹(Q_{L₂})` Runge approximation density — every
-   weak `A`-harmonic Dirichlet lift on the inner cube `Q_{L₂}` with `C²` data is approximated in
-   `H¹(Q_{L₂})` norm by restrictions of weak `A`-harmonic lifts on `Q_{L₁}`.
-3. `layer_peeling_dtn_reduction_3D_H1`: layer-stripping DtN reduction — peels any known constant
-   isotropic shell `Q_{L₁} \ Q_{L₂}` and transfers weak `H¹` DtN equality to `Q_{L₂}` for arbitrary
-   bounded measurable elliptic matrix fields inside.
-4. `nonmonotone_nested_cube_layered_calderon_3D_H1`: global uniqueness for arbitrarily many
-   concentric nested-cube discontinuous layers with arbitrary positive values (zero monotonicity,
-   zero smallness).
-5. `discontinuous_shells_plus_c1_core_calderon_3D_H1`: global uniqueness for `n` arbitrary
-   discontinuous shells surrounding an unknown `C¹` core with unknown boundary constants `κ₁, κ₂`.
-6. `threeLayerCond_witness`: explicit discontinuous, non-monotone (`1, 3, 1/2`, comparable with `1`
-   in neither direction) witness uniquely solvable on `cornerSqTrace L` and separated from `1` in
-   weak `H¹` DtN data.
+# Challenge: Measurable `L∞` Weak `H¹(Q_L)` 3D Calderón Uniqueness, `H¹` Runge Layer-Peeling & Small-Patch Recovery
 -/
 
 set_option autoImplicit false
@@ -250,7 +228,6 @@ theorem threeLayerCond_witness {L : ℝ} (hL : 0 < L) :
         U - G ∈ H10Box3 L) ∧
     (¬ HasEqualWeakH1AnisoDtN L (isoMat3 (threeLayerCond L)) (isoMat3 fun _ => 1)) := by
   sorry
-
 
 /-- Unconditional measurable `L∞` weak `H¹(Q_L)` Lax–Milgram Dirichlet solvability. -/
 theorem exists_unique_weakAnisoDirichletLiftMeas {L c_min C_max : ℝ}
